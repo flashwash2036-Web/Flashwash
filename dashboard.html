@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Panel de control de FlashWash. Gestiona tus citas, consulta promociones y administra tu perfil.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/chat-widget.css">
+    <title>Dashboard | Flashwash</title>
+
+    <style>
+
+        /* MODALES (VENTANAS EMERGENTES) */
+.modal-overlay {
+    display: none !important; /* Oculto siempre por defecto */
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(15, 23, 42, 0.6); /* Fondo oscuro semitransparente */
+    backdrop-filter: blur(4px);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+
+/* Al abrir el modal, JS le añade la clase .active */
+.modal-overlay.active {
+    display: flex !important;
+}
+
+.modal-box {
+    background: #ffffff;
+    border-radius: 1.25rem;
+    padding: 1.75rem;
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    border: 1px solid #e2e8f0;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.modal-title {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #0f172a;
+}
+
+.btn-close-modal {
+    background: #f1f5f9;
+    color: #64748b;
+    border: none;
+    border-radius: 999px;
+    width: 2rem;
+    height: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-close-modal:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+}
+
+.btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: #f1f5f9;
+    color: #475569;
+    font-weight: 700;
+    font-size: 0.875rem;
+    padding: 0.65rem 1.1rem;
+    border-radius: 0.75rem;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-secondary:hover {
+    background: #e2e8f0;
+}
+        .vista { display: none; }
+        .vista.active { display: block; }
+
+        .card {
+            background: #ffffff;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 0.35rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.6rem 0.8rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 0.75rem;
+            background: #f8fafc;
+            font-size: 0.875rem;
+        }
+
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.75rem;
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: #2563eb;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.875rem;
+            padding: 0.65rem 1.1rem;
+            border-radius: 0.75rem;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover { background: #1d4ed8; }
+
+        .promos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .promo-card {
+            border-radius: 1rem;
+            padding: 1.5rem;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .promo-blue { background: linear-gradient(135deg, #2563eb, #06b6d4); }
+        .promo-purple { background: linear-gradient(135deg, #7c3aed, #ec4899); }
+
+        .promo-icon-wrap {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .promo-main-icon { font-size: 2rem; }
+
+        .promo-descuento {
+            font-weight: 900;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+            font-size: 0.85rem;
+        }
+
+        .promo-titulo { font-size: 1.15rem; font-weight: 800; }
+        .promo-desc { font-size: 0.85rem; opacity: 0.92; }
+
+        .promo-cupon-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(15, 23, 42, 0.25);
+            padding: 0.6rem 0.8rem;
+            border-radius: 0.75rem;
+            font-size: 0.8rem;
+        }
+
+        .promo-cupon-code { font-weight: 800; letter-spacing: 0.05em; }
+
+        .btn-copiar {
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            border: none;
+            border-radius: 0.5rem;
+            padding: 0.3rem 0.5rem;
+            cursor: pointer;
+        }
+
+        /* Modales ocultos por defecto y centrados al activar */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal.active { display: flex; }
+
+        .modal-content {
+            background: #ffffff;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            width: 100%;
+            max-width: 520px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Perfil y vehiculos */
+        .perfil-layout {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            align-items: start;
+        }
+
+        .perfil-avatar-card {
+            background: #ffffff;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            border: 1px solid #e2e8f0;
+            text-align: center;
+        }
+
+        .perfil-avatar {
+            width: 4rem;
+            height: 4rem;
+            border-radius: 999px;
+            background: #2563eb;
+            color: #ffffff;
+            font-size: 1.5rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 0.75rem;
+        }
+
+        .perfil-card-nombre { font-weight: 800; color: #1e293b; font-size: 1.1rem; }
+        .perfil-card-email { font-size: 0.8rem; color: #64748b; }
+
+        .perfil-membresia-wrap {
+            display: inline-flex;
+            align-items: center;
+            margin-top: 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #1d4ed8;
+            background: #eff6ff;
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+        }
+
+        .perfil-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .perfil-stat-num { display: block; font-weight: 800; font-size: 1.1rem; color: #0f172a; }
+        .perfil-stat-label { font-size: 0.75rem; color: #64748b; }
+
+        .vehiculo-card {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            padding: 0.9rem 1rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.85rem;
+            background: #f8fafc;
+        }
+
+        .vehiculo-icon-wrap {
+            width: 2.75rem;
+            height: 2.75rem;
+            border-radius: 0.75rem;
+            background: #dbeafe;
+            color: #2563eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .vehiculo-info { flex: 1; }
+        .vehiculo-nombre { font-weight: 700; color: #1e293b; font-size: 0.9rem; }
+        .vehiculo-detalles { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.25rem; }
+        .vehiculo-placa { font-size: 0.75rem; font-weight: 700; background: #e2e8f0; padding: 0.1rem 0.5rem; border-radius: 0.4rem; }
+        .vehiculo-tag { font-size: 0.75rem; background: #eff6ff; color: #2563eb; padding: 0.1rem 0.5rem; border-radius: 0.4rem; }
+
+        .btn-eliminar-vehiculo {
+            background: #fef2f2;
+            color: #ef4444;
+            border: none;
+            border-radius: 0.6rem;
+            padding: 0.4rem;
+            cursor: pointer;
+        }
+
+        .cita-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 1rem;
+            padding: 1.25rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .cita-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; }
+        .cita-body { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 0.9rem; font-size: 0.82rem; color: #475569; }
+        .cita-detail { display: inline-flex; align-items: center; gap: 0.35rem; }
+        .cita-footer { margin-top: 1rem; padding-top: 0.85rem; border-top: 1px solid #f1f5f9; }
+
+        .badge { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.2rem 0.65rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+        .badge-pendiente { background: #fef9c3; color: #854d0e; }
+        .badge-proceso { background: #dbeafe; color: #1e40af; }
+        .badge-completada { background: #dcfce7; color: #166534; }
+        .badge-cancelada { background: #fee2e2; color: #991b1b; }
+
+        .btn-cancelar { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.45rem 0.75rem; border-radius: 0.6rem; font-size: 0.8rem; font-weight: 700; border: none; cursor: pointer; }
+
+        .empty-state { text-align: center; padding: 2.5rem 1rem; color: #64748b; }
+        .empty-icon { font-size: 2.5rem; color: #94a3b8; }
+        .empty-title { font-weight: 700; color: #334155; margin-top: 0.5rem; }
+        .empty-sub { font-size: 0.85rem; margin-top: 0.25rem; }
+
+        .nav-active { color: #2563eb !important; font-weight: 800; }
+
+
+        /* Pestañas de Metodos de Pago */
+.metodo-tab {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+    color: #64748b;
+    cursor: pointer;
+}
+
+.metodo-tab.active {
+    background: #eff6ff;
+    border-color: #2563eb;
+    color: #2563eb;
+}
+    </style>
+</head> 
+
+<body class="bg-slate-100 font-[Inter] min-h-screen flex flex-col">
+
+    <!-- HEADER -->
+    <header class="bg-white shadow-sm border-b sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+
+            <div class="flex items-center gap-4">
+                <img src="img/logo.png" alt="FlashWash Logo" class="w-12 h-12 object-contain">
+                <div>
+                    <h1 class="text-2xl font-black text-blue-600">Flashwash</h1>
+                    <p class="text-xs text-gray-500">Panel de Control Principal</p>
+                </div>
+            </div>
+
+            <nav class="hidden md:flex items-center gap-6 font-semibold text-gray-600">
+                <a href="#" data-view="vista-inicio"
+                   onclick="showView('vista-inicio'); return false;"
+                   class="nav-active flex items-center gap-1.5 hover:text-blue-600 transition">
+                    <span class="material-symbols-outlined text-xl">home</span> Inicio
+                </a>
+                <a href="#" data-view="vista-citas"
+                   onclick="showView('vista-citas'); return false;"
+                   class="flex items-center gap-1.5 hover:text-blue-600 transition">
+                    <span class="material-symbols-outlined text-xl">calendar_month</span> Citas
+                </a>
+                <a href="#" data-view="vista-promociones"
+                   onclick="showView('vista-promociones'); return false;"
+                   class="flex items-center gap-1.5 hover:text-blue-600 transition">
+                    <span class="material-symbols-outlined text-xl">local_offer</span> Promociones
+                </a>
+                <a href="#" data-view="vista-perfil"
+                   onclick="showView('vista-perfil'); return false;"
+                   class="flex items-center gap-1.5 hover:text-blue-600 transition">
+                    <span class="material-symbols-outlined text-xl">person</span> Mi Perfil
+                </a>
+                <button id="nav-btn-admin" onclick="showView('vista-admin')" class="hidden flex items-center gap-1.5 text-sm font-semibold text-gray-600 hover:text-blue-600 transition">
+    <span class="material-symbols-outlined text-lg">admin_panel_settings</span>
+    Admin
+</button>
+            </nav>
+
+            <!-- Navegacion para dispositivos moviles -->
+            <nav class="flex md:hidden items-center gap-3 text-gray-500">
+                <button onclick="showView('vista-inicio')" class="flex items-center justify-center p-2" title="Inicio">
+                    <span class="material-symbols-outlined text-xl">home</span>
+                </button>
+                <button onclick="showView('vista-citas')" class="flex items-center justify-center p-2" title="Citas">
+                    <span class="material-symbols-outlined text-xl">calendar_month</span>
+                </button>
+                <button onclick="showView('vista-promociones')" class="flex items-center justify-center p-2" title="Promociones">
+                    <span class="material-symbols-outlined text-xl">local_offer</span>
+                </button>
+                <button onclick="showView('vista-perfil')" class="flex items-center justify-center p-2" title="Mi Perfil">
+                    <span class="material-symbols-outlined text-xl">person</span>
+                </button>
+                <button id="nav-btn-admin-mobile" onclick="showView('vista-admin')" class="hidden flex items-center justify-center p-2 text-blue-600" title="Admin">
+                    <span class="material-symbols-outlined text-xl">admin_panel_settings</span>
+                </button>
+            </nav>
+
+            <div class="flex items-center gap-4">
+                <div class="text-right hidden sm:block">
+                    <p class="text-sm font-bold text-gray-800">¡Hola, <span id="usuario-header"></span>!</p>
+                    <p id="rol-header" class="text-xs text-gray-500 font-medium">Cliente</p>
+                </div>
+                <button id="btn-carrito-header" onclick="abrirCarritoHeader()" class="relative flex items-center justify-center p-2.5 rounded-xl bg-blue-50 text-blue-600 hover:bg-blue-100 transition" title="Carrito de pagos">
+                    <span class="material-symbols-outlined text-xl">shopping_cart</span>
+                    <span id="carrito-badge" class="hidden absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold w-5 h-5 rounded-full items-center justify-center">0</span>
+                </button>
+                <button onclick="cerrarSesion()" class="flex items-center gap-2 bg-red-50 text-red-500 hover:bg-red-100 px-4 py-2 rounded-xl font-semibold transition">
+                    <span class="material-symbols-outlined text-sm">logout</span>
+                    <span class="hidden sm:inline">Cerrar sesión</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN -->
+    <main class="max-w-7xl mx-auto px-6 py-8 flex-grow w-full">
+
+        <!-- VISTA: INICIO -->
+        <div id="vista-inicio" class="vista active">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+                <div class="lg:col-span-2 space-y-6">
+
+                    <!-- Banner de bienvenida al usuario -->
+                    <div class="bg-white rounded-2xl shadow-sm p-6 border border-gray-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-gradient-to-r from-white to-blue-50">
+                        <div>
+                            <h2 class="text-2xl font-extrabold text-gray-900 mb-1">¡Qué bueno verte por aquí! 👋</h2>
+                            <p class="text-gray-600 text-sm">Gestiona tus vehículos, agenda tus citas de lavado y haz el seguimiento de tus solicitudes activas.</p>
+                        </div>
+                    </div>
+<!-- Fila superior: Banner a la izquierda + Clima a la derecha -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+
+    <!-- Banner azul (ocupa 2 de 3 columnas en pantallas grandes) -->
+    <div class="lg:col-span-2 bg-gradient-to-br from-blue-600 to-blue-700 rounded-2xl p-6 text-white shadow-md flex flex-col sm:flex-row justify-between items-center gap-4">
+        <div class="space-y-1.5 text-center sm:text-left">
+            <h3 class="text-xl font-bold flex items-center justify-center sm:justify-start gap-2">
+                <span class="material-symbols-outlined text-2xl">directions_car</span>
+                ¿Tu vehículo necesita atención inmediata?
+            </h3>
+            <p class="text-blue-100 text-xs max-w-md">Elige el servicio idóneo, selecciona la fecha de tu preferencia y aparta tu turno en menos de dos minutos.</p>
+        </div>
+        <button onclick="showView('vista-citas')" class="bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold px-6 py-3.5 rounded-xl shadow-md transition whitespace-nowrap text-xs tracking-wide">
+            AGENDAR CITA AHORA
+        </button>
+    </div>
+
+    <!-- Clima (ocupa 1 de 3 columnas a la derecha) -->
+    <div class="bg-gradient-to-br from-cyan-400 to-blue-500 rounded-2xl p-6 text-white shadow-sm relative overflow-hidden flex flex-col justify-center">
+        <div class="relative z-10">
+            <p class="text-[10px] uppercase font-bold tracking-wider opacity-80">Condición Meteorológica</p>
+            <h3 class="text-3xl font-black mt-1 flex items-center gap-2">
+                <span class="material-symbols-outlined text-yellow-300 text-3xl">wb_sunny</span> 28°C
+            </h3>
+            <p class="text-xs mt-1.5 opacity-90 font-medium">Día óptimo para lavar tu vehículo.</p>
+        </div>
+        <span class="material-symbols-outlined absolute -right-6 -bottom-6 text-8xl text-white opacity-10">cloud</span>
+    </div>
+
+</div>
+
+<!-- Catalogo de servicios -->
+<div class="space-y-4 mt-8">
+    <h3 class="text-lg font-bold text-gray-800">Catálogo de Servicios Disponibles</h3>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+
+        <!-- Lavado Sencillo -->
+        <div class="bg-white rounded-2xl shadow-sm p-5 border border-gray-100 hover:shadow-md transition flex flex-col justify-between">
+            <div>
+                <div class="bg-blue-50 p-2.5 rounded-xl text-blue-600 w-fit mb-3">
+                    <span class="material-symbols-outlined text-xl">local_car_wash</span>
+                </div>
+                <h4 class="font-bold text-gray-800 text-base mb-1">Lavado Sencillo</h4>
+                <p class="text-xs text-gray-500 mb-4">Lavado exterior rápido, eficiente y con un acabado óptimo para tu día a día.</p>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-3 border-t border-gray-100">
+                <span class="text-blue-600 font-black text-base whitespace-nowrap">$25.000</span>
+                <div class="flex items-center gap-2">
+                    <button onclick="irAgendarServicio('lavado-sencillo')" class="text-xs font-bold text-gray-500 hover:text-gray-800 whitespace-nowrap">Agendar</button>
+                    <button onclick="abrirPasarela('Lavado Sencillo', '$25.000')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg whitespace-nowrap transition">Pagar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Polichado Completo -->
+        <div class="bg-white rounded-2xl shadow-sm p-5 border border-gray-100 hover:shadow-md transition flex flex-col justify-between">
+            <div>
+                <div class="bg-green-50 p-2.5 rounded-xl text-green-600 w-fit mb-3">
+                    <span class="material-symbols-outlined text-xl">verified</span>
+                </div>
+                <h4 class="font-bold text-gray-800 text-base mb-1">Polichado Completo</h4>
+                <p class="text-xs text-gray-500 mb-4">Tratamiento de carrocería profundo que incluye encerado de alta gama y brillo premium.</p>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-3 border-t border-gray-100">
+                <span class="text-blue-600 font-black text-base whitespace-nowrap">$45.000</span>
+                <div class="flex items-center gap-2">
+                    <button onclick="irAgendarServicio('polichado-completo')" class="text-xs font-bold text-gray-500 hover:text-gray-800 whitespace-nowrap">Agendar</button>
+                    <button onclick="abrirPasarela('Polichado Completo', '$45.000')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg whitespace-nowrap transition">Pagar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lavado de Motor -->
+        <div class="bg-white rounded-2xl shadow-sm p-5 border border-gray-100 hover:shadow-md transition flex flex-col justify-between">
+            <div>
+                <div class="bg-purple-50 p-2.5 rounded-xl text-purple-600 w-fit mb-3">
+                    <span class="material-symbols-outlined text-xl">build</span>
+                </div>
+                <h4 class="font-bold text-gray-800 text-base mb-1">Lavado de Motor</h4>
+                <p class="text-xs text-gray-500 mb-4">Limpieza técnica del vano de motor para remover la grasa y suciedad acumulada.</p>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-3 border-t border-gray-100">
+                <span class="text-blue-600 font-black text-base whitespace-nowrap">$30.000</span>
+                <div class="flex items-center gap-2">
+                    <button onclick="irAgendarServicio('lavado-motor')" class="text-xs font-bold text-gray-500 hover:text-gray-800 whitespace-nowrap">Agendar</button>
+                    <button onclick="abrirPasarela('Lavado de Motor', '$30.000')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg whitespace-nowrap transition">Pagar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lavado de Motocicleta -->
+        <div class="bg-white rounded-2xl shadow-sm p-5 border border-gray-100 hover:shadow-md transition flex flex-col justify-between">
+            <div>
+                <div class="bg-red-50 p-2.5 rounded-xl text-red-500 w-fit mb-3">
+                    <span class="material-symbols-outlined text-xl">two_wheeler</span>
+                </div>
+                <h4 class="font-bold text-gray-800 text-base mb-1">Lavado de Motocicleta</h4>
+                <p class="text-xs text-gray-500 mb-4">Lavado completo de motocicletas con shampoo especializado, limpieza de rines y secado sin rayaduras.</p>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-3 border-t border-gray-100">
+                <span class="text-blue-600 font-black text-base whitespace-nowrap">$15.000</span>
+                <div class="flex items-center gap-2">
+                    <button onclick="irAgendarServicio('lavado-moto')" class="text-xs font-bold text-gray-500 hover:text-gray-800 whitespace-nowrap">Agendar</button>
+                    <button onclick="abrirPasarela('Lavado de Motocicleta', '$15.000')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg whitespace-nowrap transition">Pagar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Encerado Premium -->
+        <div class="bg-white rounded-2xl shadow-sm p-5 border border-gray-100 hover:shadow-md transition flex flex-col justify-between">
+            <div>
+                <div class="bg-yellow-50 p-2.5 rounded-xl text-yellow-600 w-fit mb-3">
+                    <span class="material-symbols-outlined text-xl">auto_awesome</span>
+                </div>
+                <h4 class="font-bold text-gray-800 text-base mb-1">Encerado Premium</h4>
+                <p class="text-xs text-gray-500 mb-4">Cera carnauba de alta protección que repele el agua y protege la pintura hasta 6 meses.</p>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-3 border-t border-gray-100">
+                <span class="text-blue-600 font-black text-base whitespace-nowrap">$55.000</span>
+                <div class="flex items-center gap-2">
+                    <button onclick="irAgendarServicio('encerado-premium')" class="text-xs font-bold text-gray-500 hover:text-gray-800 whitespace-nowrap">Agendar</button>
+                    <button onclick="abrirPasarela('Encerado Premium', '$55.000')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg whitespace-nowrap transition">Pagar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lavado Interior -->
+        <div class="bg-white rounded-2xl shadow-sm p-5 border border-gray-100 hover:shadow-md transition flex flex-col justify-between">
+            <div>
+                <div class="bg-green-50 p-2.5 rounded-xl text-green-600 w-fit mb-3">
+                    <span class="material-symbols-outlined text-xl">cleaning_services</span>
+                </div>
+                <h4 class="font-bold text-gray-800 text-base mb-1">Lavado Interior</h4>
+                <p class="text-xs text-gray-500 mb-4">Aspirado completo, limpieza de tapizado, tablero y aromatización del habitáculo.</p>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-3 border-t border-gray-100">
+                <span class="text-blue-600 font-black text-base whitespace-nowrap">$35.000</span>
+                <div class="flex items-center gap-2">
+                    <button onclick="irAgendarServicio('lavado-interior')" class="text-xs font-bold text-gray-500 hover:text-gray-800 whitespace-nowrap">Agendar</button>
+                    <button onclick="abrirPasarela('Lavado Interior', '$35.000')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg whitespace-nowrap transition">Pagar</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    </div>
+
+</div>
+                    <!-- Tarjeta de estado de cuenta del usuario -->
+                    <div class="bg-white rounded-2xl shadow-sm p-6 border border-gray-100 space-y-4">
+                        <h3 class="font-bold text-gray-800 text-sm border-b pb-2 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-base text-gray-400">badge</span> Estado de Cuenta
+                        </h3>
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center text-blue-600">
+                                <span class="material-symbols-outlined text-xl">person</span>
+                            </div>
+                            <div>
+                                <p class="text-[11px] text-gray-400">Perfil actual</p>
+                                <p id="inicio-rol-texto" class="text-xs font-bold text-gray-800">Cliente Flashwash</p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3 text-center pt-2">
+                            <div class="bg-slate-50 p-3 rounded-xl border border-gray-100">
+                                <p id="inicio-total-citas" class="text-lg font-extrabold text-blue-600">0</p>
+                                <p class="text-[10px] text-gray-500 font-medium">Citas Registradas</p>
+                            </div>
+                            <div class="bg-slate-50 p-3 rounded-xl border border-gray-100">
+                                <p id="inicio-total-vehiculos" class="text-lg font-extrabold text-green-600">0</p>
+                                <p class="text-[10px] text-gray-500 font-medium">Vehículos en Garaje</p>
+                            </div>
+                        </div>
+
+                        <!-- Enlaces de acceso rapido -->
+                        <div class="pt-2 space-y-2">
+                            <button onclick="showView('vista-citas')" class="w-full flex items-center gap-2 text-xs font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 px-3 py-2.5 rounded-xl transition">
+                                <span class="material-symbols-outlined text-base">calendar_month</span> Ver mis citas
+                            </button>
+                            <button onclick="showView('vista-promociones')" class="w-full flex items-center gap-2 text-xs font-semibold text-purple-600 bg-purple-50 hover:bg-purple-100 px-3 py-2.5 rounded-xl transition">
+                                <span class="material-symbols-outlined text-base">local_offer</span> Ver promociones
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div><!-- /vista-inicio -->
+
+
+        <!-- VISTA: CITAS -->
+        <div id="vista-citas" class="vista">
+            <div class="mb-6">
+                <h2 class="section-title">
+                    <span class="material-symbols-outlined text-blue-600" style="vertical-align:-5px;font-size:1.6rem">calendar_month</span>
+                    <span id="titulo-citas">Gestión de Citas</span>
+                </h2>
+                <p class="section-subtitle" id="subtitulo-citas">Agenda, consulta y gestiona todos tus servicios de lavado.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-5 gap-8">
+
+                <!-- Formulario de agendamiento de nuevas citas -->
+                <div class="lg:col-span-2">
+                    <div class="card sticky top-24">
+                        <h3 class="font-extrabold text-gray-800 text-base mb-4 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-blue-500">add_circle</span>
+                            Nueva Cita
+                        </h3>
+                        <form id="form-cita" class="space-y-4">
+                            <div>
+                                <label class="form-label" for="cita-usuario">Nombre de usuario</label>
+                                <input type="text" id="cita-usuario" class="form-input" placeholder="Ej: Juan Pérez" required>
+                            </div>
+
+                            <div>
+                                <label class="form-label" for="cita-servicio">Servicio</label>
+                                <select id="cita-servicio" class="form-input" required>
+                                    <option value="lavado-moto">Lavado de Motocicleta — $15.000</option>
+                                    <option value="lavado-sencillo">Lavado de Automóvil Sencillo — $25.000</option>
+                                    <option value="polichado-completo">Polichado Completo — $45.000</option>
+                                    <option value="lavado-motor">Lavado de Motor — $30.000</option>
+                                    <option value="lavado-interior">Lavado Interior — $35.000</option>
+                                    <option value="encerado-premium">Encerado Premium — $55.000</option>
+                                </select>
+                            </div>
+
+                            <div class="form-grid-2">
+                                <div>
+                                    <label class="form-label" for="cita-fecha">Fecha</label>
+                                    <input type="date" id="cita-fecha" class="form-input" required>
+                                </div>
+                                <div>
+                                    <label class="form-label" for="cita-hora">Hora</label>
+                                    <input type="time" id="cita-hora" class="form-input" value="09:00" required min="07:00" max="18:00">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="form-label" for="cita-vehiculo">Vehículo (placa o descripción)</label>
+                                <input type="text" id="cita-vehiculo" list="lista-vehiculos-sugeridos" class="form-input" placeholder="Ej: ABC-123 Toyota Corolla" required>
+                                <datalist id="lista-vehiculos-sugeridos"></datalist>
+                            </div>
+
+                            <div>
+                                <label class="form-label" for="cita-notas">Notas adicionales / Cupón</label>
+                                <textarea id="cita-notas" class="form-input" rows="2" placeholder="Algún detalle especial o código de cupón..."></textarea>
+                            </div>
+
+                            <button type="submit" class="btn-primary w-full justify-center">
+                                <span class="material-symbols-outlined" style="font-size:18px">event_available</span>
+                                Agendar Cita
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Lista del historial de citas agendadas -->
+                <div class="lg:col-span-3">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-extrabold text-gray-800 text-base flex items-center gap-2">
+                            <span class="material-symbols-outlined text-blue-500">list_alt</span>
+                            Historial de Citas
+                        </h3>
+                        <button id="btn-limpiar-citas" onclick="limpiarCitas()" class="bg-red-50 text-red-500 hover:bg-red-100 px-3 py-1.5 rounded-xl font-semibold transition text-xs flex items-center gap-1">
+                            <span class="material-symbols-outlined" style="font-size:16px">delete_sweep</span> Limpiar
+                        </button>
+                    </div>
+                    <div id="lista-citas" class="space-y-4"></div>
+                </div>
+
+            </div>
+        </div><!-- /vista-citas -->
+
+
+        <!-- VISTA: PROMOCIONES -->
+        <div id="vista-promociones" class="vista">
+            <div class="mb-6 flex justify-between items-center gap-4">
+                <div>
+                    <h2 class="section-title">
+                        <span class="material-symbols-outlined text-purple-600" style="vertical-align:-5px;font-size:1.6rem">local_offer</span>
+                        Promociones
+                    </h2>
+                    <p id="subtitulo-promociones" class="section-subtitle">Consulta y copia tus cupones disponibles para ahorrar en tu lavado.</p>
+                </div>
+                <button id="btn-nueva-promo" onclick="abrirModalPromo()" class="btn-primary hidden" style="padding:9px 16px; font-size:0.8rem;">
+                    <span class="material-symbols-outlined" style="font-size:16px">add</span>
+                    Nueva Promoción
+                </button>
+            </div>
+
+            <!-- Banner de promocion destacada de temporada -->
+            <div class="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 rounded-2xl p-6 text-white mb-8 flex flex-col md:flex-row justify-between items-center gap-4 shadow-lg">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider opacity-80 mb-1">🎉 Oferta de temporada</p>
+                    <h3 class="text-xl font-extrabold">Hasta un 50% de descuento en todos los servicios</h3>
+                    <p class="text-sm opacity-80 mt-1">Copia tu cupón al momento de agendar y ahorra en tu próxima visita.</p>
+                </div>
+                <button onclick="showView('vista-citas')" class="whitespace-nowrap bg-white text-indigo-700 font-bold px-6 py-3 rounded-xl hover:bg-indigo-50 transition flex items-center gap-2 text-sm">
+                    <span class="material-symbols-outlined" style="font-size:16px">redeem</span>
+                    Agendar ahora
+                </button>
+            </div>
+
+            <div id="grid-promos" class="promos-grid"></div>
+        </div><!-- /vista-promociones -->
+
+
+        <!-- VISTA: MI PERFIL -->
+        <div id="vista-perfil" class="vista">
+            <div class="mb-6">
+                <h2 class="section-title">
+                    <span class="material-symbols-outlined text-green-600" style="vertical-align:-5px;font-size:1.6rem">manage_accounts</span>
+                    Mi Perfil
+                </h2>
+                <p class="section-subtitle">Administra tu información personal y tus vehículos registrados.</p>
+            </div>
+
+            <div class="perfil-layout">
+
+                <!-- Barra lateral del perfil con avatar y estadisticas -->
+                <div class="space-y-5">
+                    <div class="perfil-avatar-card">
+                        <div class="perfil-avatar" id="perfil-avatar-inicial">U</div>
+                        <p class="perfil-card-nombre" id="perfil-header-nombre">Usuario</p>
+                        <p class="perfil-card-email" id="perfil-header-email">correo@flashwash.com</p>
+                        <div class="perfil-membresia-wrap">
+                            <span class="material-symbols-outlined" style="font-size:16px">workspace_premium</span>
+                            <span id="perfil-membresia" class="ml-1">Cliente</span>
+                        </div>
+                        <div class="perfil-stats">
+                            <div class="perfil-stat">
+                                <span id="perfil-stat-citas" class="perfil-stat-num">0</span>
+                                <span class="perfil-stat-label">Citas</span>
+                            </div>
+                            <div class="perfil-stat">
+                                <span id="perfil-stat-vehiculos" class="perfil-stat-num">0</span>
+                                <span class="perfil-stat-label">Vehículos</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Botones de acciones rapidas del perfil -->
+                    <div class="card space-y-3">
+                        <p class="text-xs font-extrabold text-gray-500 uppercase tracking-wider">Acciones rápidas</p>
+                        <button onclick="showView('vista-citas')" class="w-full flex items-center gap-2 text-sm font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 px-4 py-3 rounded-xl transition">
+                            <span class="material-symbols-outlined text-lg">calendar_month</span> Agendar cita
+                        </button>
+                        <button onclick="showView('vista-promociones')" class="w-full flex items-center gap-2 text-sm font-semibold text-purple-600 bg-purple-50 hover:bg-purple-100 px-4 py-3 rounded-xl transition">
+                            <span class="material-symbols-outlined text-lg">local_offer</span> Ver promociones
+                        </button>
+                        <button onclick="cerrarSesion()" class="w-full flex items-center gap-2 text-sm font-semibold text-red-500 bg-red-50 hover:bg-red-100 px-4 py-3 rounded-xl transition">
+                            <span class="material-symbols-outlined text-lg">logout</span> Cerrar sesión
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Contenedor principal de la informacion del perfil del usuario -->
+                <div class="space-y-6">
+
+                    <!-- Formulario de edicion de informacion personal -->
+                    <div class="card">
+                        <h3 class="font-extrabold text-gray-800 text-base mb-5 flex items-center gap-2 pb-3 border-b">
+                            <span class="material-symbols-outlined text-blue-500">person</span>
+                            Información Personal
+                        </h3>
+                        <form id="form-perfil" class="space-y-4">
+                            <div class="form-grid-2">
+                                <div>
+                                    <label class="form-label" for="perfil-nombre">Nombre completo</label>
+                                    <input type="text" id="perfil-nombre" class="form-input" placeholder="Tu nombre">
+                                </div>
+                                <div>
+                                    <label class="form-label" for="perfil-email">Correo electrónico</label>
+                                    <input type="email" id="perfil-email" class="form-input" placeholder="tu@correo.com">
+                                </div>
+                            </div>
+                            <div class="form-grid-2">
+                                <div>
+                                    <label class="form-label" for="perfil-telefono">Teléfono</label>
+                                    <input type="tel" id="perfil-telefono" class="form-input" placeholder="+57 300 000 0000">
+                                </div>
+                                <div>
+                                    <label class="form-label" for="perfil-direccion">Dirección</label>
+                                    <input type="text" id="perfil-direccion" class="form-input" placeholder="Calle, ciudad">
+                                </div>
+                            </div>
+                            <div class="flex justify-end">
+                                <button type="submit" class="btn-primary">
+                                    <span class="material-symbols-outlined" style="font-size:17px">save</span>
+                                    Guardar cambios
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Seccion de gestion de vehiculos registrados -->
+                    <div class="card">
+                        <div class="flex items-center justify-between pb-3 border-b mb-5">
+                            <h3 class="font-extrabold text-gray-800 text-base flex items-center gap-2">
+                                <span class="material-symbols-outlined text-blue-500">directions_car</span>
+                                Mis Vehículos
+                            </h3>
+                            <button onclick="abrirModalVehiculo()" class="btn-primary" style="padding:9px 16px; font-size:0.8rem;">
+                                <span class="material-symbols-outlined" style="font-size:16px">add</span>
+                                Agregar
+                            </button>
+                        </div>
+                        <div id="lista-vehiculos" class="space-y-3"></div>
+                    </div>
+
+                </div>
+            </div>
+        </div><!-- /vista-perfil -->
+
+        <!-- VISTA: ADMINISTRADOR -->
+<div id="vista-admin" class="vista hidden space-y-6">
+    <div class="bg-white rounded-2xl shadow-sm p-6 border border-gray-100">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+            <div>
+                <h2 class="text-xl font-black text-gray-800">Panel de Administración de Citas</h2>
+                <p class="text-xs text-gray-500">Gestión de citas registradas y asignación de personal responsable.</p>
+            </div>
+            
+            <!-- Filtro por Estado -->
+            <div class="flex items-center gap-2">
+                <label for="admin-filtro-estado" class="text-xs font-bold text-gray-600">Filtrar:</label>
+                <select id="admin-filtro-estado" onchange="renderAdminCitas()" class="bg-gray-50 border border-gray-200 text-gray-800 text-xs rounded-xl p-2.5 focus:ring-blue-500 focus:border-blue-500 font-semibold">
+                    <option value="todas">Todas las citas</option>
+                    <option value="Pendiente">Pendientes</option>
+                    <option value="En proceso">En proceso</option>
+                    <option value="Completada">Completadas</option>
+                    <option value="Cancelada">Canceladas</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Tabla de Citas -->
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                    <tr class="border-b border-gray-200 text-gray-400 uppercase tracking-wider font-bold">
+                        <th class="py-3 px-4">Servicio / Vehículo</th>
+                        <th class="py-3 px-4">Fecha y Hora</th>
+                        <th class="py-3 px-4">Personal Asignado</th>
+                        <th class="py-3 px-4">Estado</th>
+                        <th class="py-3 px-4 text-right">Acción</th>
+                    </tr>
+                </thead>
+                <tbody id="admin-citas-tbody" class="divide-y divide-gray-100 font-medium text-gray-700">
+                    <!-- Se llena dinamicamente desde JS -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t mt-auto py-6">
+        <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-gray-500">
+            <p>© 2026 Flashwash. Todos los derechos reservados.</p>
+            <div class="flex gap-6">
+                <a href="#" class="hover:text-blue-600 transition">Políticas de Privacidad</a>
+                <a href="#" class="hover:text-blue-600 transition">Términos del Servicio</a>
+                <a href="#" class="hover:text-blue-600 transition">Soporte Corporativo</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL: AGREGAR VEHiCULO -->
+    <div id="modal-vehiculo" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <span class="modal-title">
+                    <span class="material-symbols-outlined text-blue-500" style="vertical-align:-5px">directions_car</span>
+                    Agregar Vehículo
+                </span>
+                <button class="btn-close-modal" onclick="cerrarModalVehiculo()">✕</button>
+            </div>
+            <form id="form-vehiculo" class="space-y-4">
+                <div class="form-grid-2">
+                    <div>
+                        <label class="form-label" for="v-marca">Marca</label>
+                        <input type="text" id="v-marca" class="form-input" placeholder="Toyota" required>
+                    </div>
+                    <div>
+                        <label class="form-label" for="v-modelo">Modelo</label>
+                        <input type="text" id="v-modelo" class="form-input" placeholder="Corolla" required>
+                    </div>
+                </div>
+                <div class="form-grid-2">
+                    <div>
+                        <label class="form-label" for="v-placa">Placa</label>
+                        <input type="text" id="v-placa" class="form-input" placeholder="ABC-123" required style="text-transform:uppercase">
+                    </div>
+                    <div>
+                        <label class="form-label" for="v-tipo">Tipo</label>
+                        <select id="v-tipo" class="form-input">
+                            <option value="Motocicleta">Motocicleta</option>
+                            <option value="Sedán">Sedán</option>
+                            <option value="SUV">SUV</option>
+                            <option value="Camioneta">Camioneta</option>
+                            <option value="Otro">Otro</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="form-label" for="v-color">Color</label>
+                    <input type="text" id="v-color" class="form-input" placeholder="Blanco, Negro, Gris...">
+                </div>
+                <div class="flex gap-3 pt-2">
+                    <button type="button" onclick="cerrarModalVehiculo()" class="btn-secondary flex-1 justify-center">Cancelar</button>
+                    <button type="submit" class="btn-primary flex-1 justify-center">
+                        <span class="material-symbols-outlined" style="font-size:17px">add_circle</span>
+                        Agregar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: EDITAR CITA -->
+    <div id="modal-editar-cita" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <span class="modal-title">
+                    <span class="material-symbols-outlined text-blue-500" style="vertical-align:-5px">edit</span>
+                    Editar Cita
+                </span>
+                <button class="btn-close-modal" onclick="cerrarModalEditarCita()">✕</button>
+            </div>
+            <form id="form-editar-cita" class="space-y-4">
+                <input type="hidden" id="edit-cita-id">
+                <div>
+                    <label class="form-label" for="edit-cita-servicio">Servicio</label>
+                    <select id="edit-cita-servicio" class="form-input" required>
+                        <option value="lavado-moto">Lavado de Motocicleta — $15.000</option>
+                        <option value="lavado-sencillo">Lavado de Automóvil Sencillo — $25.000</option>
+                        <option value="polichado-completo">Polichado Completo — $45.000</option>
+                        <option value="lavado-motor">Lavado de Motor — $30.000</option>
+                        <option value="lavado-interior">Lavado Interior — $35.000</option>
+                        <option value="encerado-premium">Encerado Premium — $55.000</option>
+                    </select>
+                </div>
+
+                <div class="form-grid-2">
+                    <div>
+                        <label class="form-label" for="edit-cita-fecha">Fecha</label>
+                        <input type="date" id="edit-cita-fecha" class="form-input" required>
+                    </div>
+                    <div>
+                        <label class="form-label" for="edit-cita-hora">Hora</label>
+                        <input type="time" id="edit-cita-hora" class="form-input" required min="07:00" max="18:00">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="form-label" for="edit-cita-vehiculo">Vehículo (placa o descripción)</label>
+                    <input type="text" id="edit-cita-vehiculo" class="form-input" required>
+                </div>
+
+                <div>
+                    <label class="form-label" for="edit-cita-notas">Notas adicionales</label>
+                    <textarea id="edit-cita-notas" class="form-input" rows="2"></textarea>
+                </div>
+
+                <div>
+                    <label class="form-label" for="edit-cita-estado">Estado</label>
+                    <select id="edit-cita-estado" class="form-input" required>
+                        <option value="Pendiente">Pendiente</option>
+                        <option value="En proceso">En proceso</option>
+                        <option value="Completada">Completada</option>
+                        <option value="Cancelada">Cancelada</option>
+                    </select>
+                </div>
+
+                <div class="flex gap-3 pt-2">
+                    <button type="button" onclick="cerrarModalEditarCita()" class="btn-secondary flex-1 justify-center">Cancelar</button>
+                    <button type="submit" class="btn-primary flex-1 justify-center">
+                        <span class="material-symbols-outlined" style="font-size:17px">save</span>
+                        Guardar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: CREAR/EDITAR PROMOCIoN -->
+    <div id="modal-promocion" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <span class="modal-title">
+                    <span class="material-symbols-outlined text-purple-500" style="vertical-align:-5px">local_offer</span>
+                    Promoción
+                </span>
+                <button class="btn-close-modal" onclick="cerrarModalPromo()">✕</button>
+            </div>
+            <form id="form-promocion" class="space-y-4">
+                <input type="hidden" id="promo-id">
+
+                <div>
+                    <label class="form-label" for="promo-titulo">Título de la promoción</label>
+                    <input type="text" id="promo-titulo" class="form-input" required placeholder="Ej: Lavado Express 2x1">
+                </div>
+
+                <div>
+                    <label class="form-label" for="promo-desc">Descripción</label>
+                    <textarea id="promo-desc" class="form-input" rows="2" required placeholder="Detalles de la oferta..."></textarea>
+                </div>
+
+                <div class="form-grid-2">
+                    <div>
+                        <label class="form-label" for="promo-descuento">Descuento</label>
+                        <input type="text" id="promo-descuento" class="form-input" required placeholder="Ej: 50% o $10.000">
+                    </div>
+                    <div>
+                        <label class="form-label" for="promo-cupon">Código del cupón</label>
+                        <input type="text" id="promo-cupon" class="form-input" required placeholder="FLASH2X1" style="text-transform:uppercase">
+                    </div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div>
+                        <label class="form-label" for="promo-color">Color de Tarjeta</label>
+                        <select id="promo-color" class="form-input">
+                            <option value="promo-blue">Azul</option>
+                            <option value="promo-purple">Morado</option>
+                            <option value="promo-green">Verde</option>
+                            <option value="promo-orange">Naranja</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label" for="promo-icono">Ícono</label>
+                        <select id="promo-icono" class="form-input">
+                            <option value="local_car_wash">Lavado (Coche con agua)</option>
+                            <option value="verified">Premium (Verificado)</option>
+                            <option value="build">Herramienta (Llave)</option>
+                            <option value="groups">Familiar (Grupo)</option>
+                            <option value="local_fire_department">Fuego</option>
+                            <option value="star">Estrella</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="form-label" for="promo-estado">Estado</label>
+                    <select id="promo-estado" class="form-input">
+                        <option value="true">Activa</option>
+                        <option value="false">Inactiva</option>
+                    </select>
+                </div>
+
+                <div class="flex gap-3 pt-2">
+                    <button type="button" onclick="cerrarModalPromo()" class="btn-secondary flex-1 justify-center">Cancelar</button>
+                    <button type="submit" class="btn-primary flex-1 justify-center">
+                        <span class="material-symbols-outlined" style="font-size:17px">save</span>
+                        Guardar Promoción
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <!-- MODAL: PASARELA DE PAGOS / CARRITO -->
+<div id="modal-pasarela" class="modal-overlay">
+    <div class="modal-box max-w-lg relative">
+        
+        <!-- Boton Cerrar (se oculta durante el pago) -->
+        <button id="btn-cerrar-pasarela" class="btn-close-modal absolute top-4 right-4" onclick="cerrarPasarela()">✕</button>
+
+        <!-- PASO 1: RESUMEN DEL CARRITO -->
+        <div id="paso-carrito" class="space-y-4">
+            <div class="modal-header border-b pb-3">
+                <span class="modal-title flex items-center gap-2 text-lg font-black text-gray-800">
+                    <span class="material-symbols-outlined text-blue-600">shopping_cart</span>
+                    Carrito de Compra
+                </span>
+            </div>
+
+            <div class="bg-slate-50 rounded-xl p-4 border border-gray-200 space-y-3">
+                <div class="flex justify-between items-center text-sm font-semibold text-gray-700">
+                    <span id="carrito-servicio-nombre">Servicio de Lavado</span>
+                    <span id="carrito-servicio-precio" class="text-blue-600 font-bold">$0</span>
+                </div>
+                <div class="flex justify-between items-center text-xs text-gray-500 border-t border-gray-200 pt-2">
+                    <span>Impuestos y tarifas</span>
+                    <span>Incluidos</span>
+                </div>
+                <div class="flex justify-between items-center text-base font-black text-gray-900 border-t border-gray-300 pt-2">
+                    <span>Total a pagar</span>
+                    <span id="carrito-total" class="text-blue-600">$0</span>
+                </div>
+            </div>
+
+            <button type="button" onclick="irAMetodosPago()" class="btn-primary w-full justify-center py-3 text-base">
+                Proceder al Pago
+                <span class="material-symbols-outlined">arrow_forward</span>
+            </button>
+        </div>
+
+        <!-- PASO 2: SELECCIoN DE MeTODO DE PAGO -->
+        <div id="paso-metodos-pago" class="space-y-4 hidden">
+            <div class="modal-header border-b pb-3 flex items-center gap-2">
+                <button onclick="volverAlCarrito()" class="text-gray-400 hover:text-gray-700 mr-1">
+                    <span class="material-symbols-outlined" style="vertical-align:-3px">arrow_back</span>
+                </button>
+                <span class="modal-title text-lg font-black text-gray-800">Método de Pago</span>
+            </div>
+
+            <!-- Opciones de pago -->
+            <div class="grid grid-cols-3 gap-2">
+                <button type="button" onclick="seleccionarMetodo('tarjeta')" id="tab-tarjeta" class="metodo-tab active border p-2.5 rounded-xl text-center text-xs font-bold transition">
+                    <span class="material-symbols-outlined block mx-auto text-xl mb-1">credit_card</span> Tarjeta
+                </button>
+                <button type="button" onclick="seleccionarMetodo('pse')" id="tab-pse" class="metodo-tab border p-2.5 rounded-xl text-center text-xs font-bold transition">
+                    <span class="material-symbols-outlined block mx-auto text-xl mb-1">account_balance</span> PSE
+                </button>
+                <button type="button" onclick="seleccionarMetodo('nequi')" id="tab-nequi" class="metodo-tab border p-2.5 rounded-xl text-center text-xs font-bold transition">
+                    <span class="material-symbols-outlined block mx-auto text-xl mb-1">smartphone</span> Nequi
+                </button>
+            </div>
+
+            <!-- Formularios segun seleccion -->
+            <form id="form-pago" onsubmit="procesarPagoSimulado(event)" class="space-y-3 pt-2">
+                
+                <!-- Campos Tarjeta -->
+                <div id="campos-tarjeta" class="space-y-3">
+                    <div>
+                        <label class="form-label">Número de Tarjeta</label>
+                        <input type="text" class="form-input" placeholder="4500 0000 0000 0000" maxlength="19" required>
+                    </div>
+                    <div class="form-grid-2">
+                        <div>
+                            <label class="form-label">Fecha Exp.</label>
+                            <input type="text" class="form-input" placeholder="MM/AA" maxlength="5" required>
+                        </div>
+                        <div>
+                            <label class="form-label">CVC / CVV</label>
+                            <input type="password" class="form-input" placeholder="123" maxlength="4" required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Campos PSE -->
+                <div id="campos-pse" class="space-y-3 hidden">
+                    <div>
+                        <label class="form-label">Banco</label>
+                        <select class="form-input">
+                            <option value="">Selecciona tu banco</option>
+                            <option value="bancolombia">Bancolombia</option>
+                            <option value="davivienda">Davivienda</option>
+                            <option value="banco-de-bogota">Banco de Bogotá</option>
+                            <option value="nu">Nu Bank</option>
+                            <option value="lulo">Lulo Bank</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">Tipo de Persona</label>
+                        <select class="form-input">
+                            <option value="natural">Persona Natural</option>
+                            <option value="juridica">Persona Jurídica</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Campos Nequi -->
+                <div id="campos-nequi" class="space-y-3 hidden">
+                    <div>
+                        <label class="form-label">Número de Teléfono Nequi</label>
+                        <input type="tel" class="form-input" placeholder="300 000 0000" maxlength="10">
+                    </div>
+                    <p class="text-[11px] text-gray-500 bg-purple-50 p-2.5 rounded-lg border border-purple-100">
+                        📱 Se enviará una notificación a tu aplicación Nequi para confirmar la transacción.
+                    </p>
+                </div>
+
+                <button type="submit" class="btn-primary w-full justify-center py-3 text-base mt-4">
+                    Pagar Ahora
+                </button>
+            </form>
+        </div>
+
+        <!-- PASO 3: PANTALLA DE CARGA / PROCESANDO -->
+        <div id="paso-cargando" class="text-center py-8 space-y-4 hidden">
+            <div class="inline-block animate-spin rounded-full h-16 w-16 border-4 border-blue-600 border-t-transparent"></div>
+            <h4 class="text-xl font-extrabold text-gray-800">Procesando tu pago...</h4>
+            <p class="text-xs text-gray-500 max-w-xs mx-auto">
+                Estamos conectando de forma segura con la entidad financiera. Por favor no cierres ni recargues esta página.
+            </p>
+        </div>
+
+    </div>
+</div>
+    <!-- TOAST CONTAINER -->
+    <div id="toast-container"></div>
+
+    <!-- SCRIPTS -->
+    <script src="js/dashboard.js"></script>
+    <script src="js/chat-widget.js"></script>
+
+</body>
+</html>

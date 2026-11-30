@@ -1,0 +1,439 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Asistente FlashWash</title>
+
+<style>
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f7f7f7;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+}
+
+.chat-container {
+    width: 100%;
+    max-width: 420px;
+    height: 100%;
+    max-height: 100vh;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.messages {
+    flex: 1;
+    padding: 15px;
+    overflow-y: auto;
+}
+
+.message {
+    margin: 8px 0;
+    padding: 10px;
+    border-radius: 10px;
+    max-width: 80%;
+}
+
+.user {
+    background-color: #d1e7ff;
+    align-self: flex-end;
+}
+
+.bot {
+    background-color: #e9ecef;
+    align-self: flex-start;
+}
+
+.input-area {
+    display: flex;
+    border-top: 1px solid #ccc;
+}
+
+.input-area input {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    outline: none;
+    font-size: 14px;
+}
+
+.input-area button {
+    padding: 12px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+.input-area button:hover {
+    background-color: #0056b3;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="chat-container" role="region" aria-label="Asistente virtual FlashWash">
+
+    <div class="messages" id="messages"></div>
+
+    <div class="input-area">
+
+        <input
+            type="text"
+            id="userInput"
+            aria-label="Escribe tu pregunta"
+            placeholder="Escribe tu pregunta..."
+        />
+
+        <button onclick="sendMessage()">Enviar</button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+const messages = document.getElementById("messages");
+
+
+function addMessage(text, sender) {
+
+    const div = document.createElement("div");
+
+    div.classList.add("message", sender);
+
+    div.textContent = text;
+
+    messages.appendChild(div);
+
+    messages.scrollTop = messages.scrollHeight;
+
+}
+
+
+function botResponse(input) {
+
+    const pregunta = input.toLowerCase();
+
+
+    // SALUDO
+
+    if (
+        pregunta.includes("hola") ||
+        pregunta.includes("buenas") ||
+        pregunta.includes("buenos días") ||
+        pregunta.includes("buenas tardes")
+    ) {
+
+        return "¡Hola! 👋 Bienvenido a FlashWash. Estoy aquí para ayudarte con tus citas, servicios, pagos y vehículos. ¿En qué puedo ayudarte?";
+
+    }
+else if (
+    pregunta.includes("objetivo") ||
+    pregunta.includes("para qué sirve") ||
+    pregunta.includes("para que sirve")
+) {
+
+    return "El objetivo de FlashWash es facilitar la gestión de los servicios de autolavado, permitiendo a los clientes registrar sus vehículos, consultar servicios, agendar, cancelar o reprogramar citas y gestionar sus pagos de manera sencilla.";
+}
+
+    // AGENDAR CITA
+
+    else if (
+        pregunta.includes("agendar") ||
+        pregunta.includes("reservar") ||
+        pregunta.includes("cita") ||
+        pregunta.includes("reserva")
+    ) {
+
+        return "Para agendar una cita en FlashWash, selecciona tu vehículo, el servicio que deseas y elige una fecha y horario disponible. 🚗📅";
+
+    }
+
+
+    // CANCELAR CITA
+
+    else if (
+        pregunta.includes("cancelar") ||
+        pregunta.includes("cancelación") ||
+        pregunta.includes("cancelacion")
+    ) {
+
+        return "Puedes cancelar una cita desde la sección de tus reservas. Selecciona la cita que deseas cancelar y sigue las opciones disponibles.";
+
+    }
+
+
+    // CAMBIAR CITA
+
+    else if (
+        pregunta.includes("cambiar") ||
+        pregunta.includes("reprogramar") ||
+        pregunta.includes("reprogramación") ||
+        pregunta.includes("reprogramacion")
+    ) {
+
+        return "Sí, puedes reprogramar tu cita seleccionando otra fecha y horario que se encuentre disponible. 📅";
+
+    }
+
+
+    // HORARIOS
+
+    else if (
+        pregunta.includes("horario") ||
+        pregunta.includes("horarios") ||
+        pregunta.includes("disponible") ||
+        pregunta.includes("disponibilidad")
+    ) {
+
+        return "Los horarios disponibles se muestran durante el proceso de reserva. Así puedes elegir el día y la hora que mejor se adapte a ti.";
+
+    }
+
+
+    // SERVICIOS
+
+    else if (
+        pregunta.includes("servicio") ||
+        pregunta.includes("servicios") ||
+        pregunta.includes("lavado")
+    ) {
+
+        return "En FlashWash puedes consultar los servicios de lavado disponibles, junto con su precio y duración. 🚿🚗";
+
+    }
+
+
+    // PRECIO
+
+    else if (
+        pregunta.includes("precio") ||
+        pregunta.includes("precios") ||
+        pregunta.includes("cuánto cuesta") ||
+        pregunta.includes("cuanto cuesta") ||
+        pregunta.includes("valor")
+    ) {
+
+        return "El precio depende del servicio de lavado que selecciones. Puedes consultar el valor correspondiente antes de confirmar tu cita.";
+
+    }
+
+
+    // DURACIoN
+
+    else if (
+        pregunta.includes("duración") ||
+        pregunta.includes("duracion") ||
+        pregunta.includes("cuánto demora") ||
+        pregunta.includes("cuanto demora") ||
+        pregunta.includes("tiempo")
+    ) {
+
+        return "Cada servicio tiene una duración diferente. Puedes consultar el tiempo estimado del servicio antes de realizar tu reserva.";
+
+    }
+
+
+    // PAGO
+
+    else if (
+        pregunta.includes("pagar") ||
+        pregunta.includes("pago") ||
+        pregunta.includes("pagos") ||
+        pregunta.includes("cómo pago") ||
+        pregunta.includes("como pago")
+    ) {
+
+        return "Puedes realizar el pago de tu servicio durante el proceso de reserva, utilizando las opciones de pago disponibles en FlashWash. 💳";
+
+    }
+
+
+    // MeTODOS DE PAGO
+
+    else if (
+        pregunta.includes("método de pago") ||
+        pregunta.includes("metodo de pago") ||
+        pregunta.includes("medios de pago") ||
+        pregunta.includes("forma de pago")
+    ) {
+
+        return "FlashWash permite gestionar el pago de los servicios desde el proceso de reserva. Las opciones disponibles se mostrarán al momento de realizar el pago.";
+
+    }
+
+
+    // CONFIRMACIoN
+
+    else if (
+        pregunta.includes("confirmar") ||
+        pregunta.includes("confirmación") ||
+        pregunta.includes("confirmacion")
+    ) {
+
+        return "Después de completar el proceso de reserva recibirás la confirmación de tu cita con la información correspondiente. ✅";
+
+    }
+
+
+    // VEHiCULO
+
+    else if (
+        pregunta.includes("vehículo") ||
+        pregunta.includes("vehiculo") ||
+        pregunta.includes("carro") ||
+        pregunta.includes("auto")
+    ) {
+
+        return "Puedes registrar tu vehículo en FlashWash proporcionando información como la placa, marca, modelo y color. 🚗";
+
+    }
+
+
+    // VARIOS VEHiCULOS
+
+    else if (
+        pregunta.includes("varios vehículos") ||
+        pregunta.includes("varios vehiculos") ||
+        pregunta.includes("más de un vehículo") ||
+        pregunta.includes("mas de un vehiculo")
+    ) {
+
+        return "Puedes gestionar la información de tus vehículos registrados para seleccionar el vehículo correspondiente cuando realices una reserva.";
+
+    }
+
+
+    // CALIFICACIoN
+
+    else if (
+        pregunta.includes("calificar") ||
+        pregunta.includes("calificación") ||
+        pregunta.includes("calificacion") ||
+        pregunta.includes("opinión") ||
+        pregunta.includes("opinion")
+    ) {
+
+        return "Sí. Después de recibir el servicio puedes compartir tu opinión y calificar la experiencia en FlashWash. ⭐";
+
+    }
+
+
+    // REGISTRO
+
+    else if (
+        pregunta.includes("registrar") ||
+        pregunta.includes("registro") ||
+        pregunta.includes("crear cuenta") ||
+        pregunta.includes("cuenta")
+    ) {
+
+        return "Para utilizar FlashWash debes crear una cuenta proporcionando tus datos básicos. Después podrás acceder a las funcionalidades disponibles para gestionar tus servicios y citas.";
+
+    }
+
+
+    // AYUDA
+
+    else if (
+        pregunta.includes("ayuda") ||
+        pregunta.includes("necesito ayuda")
+    ) {
+
+        return "¡Claro! 😊 Puedo ayudarte con información sobre citas, servicios, horarios, pagos, vehículos, cancelaciones y reprogramaciones.";
+
+    }
+
+
+    // DESPEDIDA
+
+    else if (
+        pregunta.includes("gracias") ||
+        pregunta.includes("adiós") ||
+        pregunta.includes("adios") ||
+        pregunta.includes("salir")
+    ) {
+
+        return "¡Con mucho gusto! 😊 Gracias por utilizar FlashWash. ¡Esperamos verte pronto! 🚗✨";
+
+    }
+
+
+    // RESPUESTA POR DEFECTO
+
+    else {
+
+        return "Lo siento, no encontré una respuesta para esa pregunta. Puedes preguntarme sobre citas, servicios, horarios, pagos, vehículos o cancelaciones.";
+
+    }
+
+}
+
+
+function sendMessage() {
+
+    const input = document.getElementById("userInput");
+
+    const text = input.value.trim();
+
+    if (!text) return;
+
+    addMessage(text, "user");
+
+    input.value = "";
+
+    const respuesta = botResponse(text);
+
+    setTimeout(() => {
+
+        addMessage(respuesta, "bot");
+
+    }, 500);
+
+}
+
+
+// Permitir enviar con Enter
+
+document.getElementById("userInput").addEventListener("keypress", (e) => {
+
+    if (e.key === "Enter") {
+
+        sendMessage();
+
+    }
+
+});
+
+
+// Mensaje inicial
+
+addMessage(
+    "¡Hola! 👋 Soy el asistente virtual de FlashWash. Puedo ayudarte con tus citas, servicios, pagos, vehículos y mucho más.",
+    "bot"
+);
+
+</script>
+
+</body>
+
+</html>
+
+
